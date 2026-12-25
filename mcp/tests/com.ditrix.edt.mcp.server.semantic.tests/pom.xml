@@ -1,6 +1,6 @@
 <project xmlns="http://maven.apache.org/POM/4.0.0">
   <modelVersion>4.0.0</modelVersion>
-  <parent><groupId>com.ditrix.edt.mcp</groupId><artifactId>tests</artifactId><version>1.0.0-SNAPSHOT</version><relativePath>../pom.xml</relativePath></parent>
+  <parent><groupId>com.ditrix.edt.mcp</groupId><artifactId>tests</artifactId><version>103.0.0-SNAPSHOT</version><relativePath>../pom.xml</relativePath></parent>
   <artifactId>com.ditrix.edt.mcp.server.semantic.tests</artifactId>
   <packaging>eclipse-test-plugin</packaging>
   <name>EDT MCP Semantic Search Tests</name>

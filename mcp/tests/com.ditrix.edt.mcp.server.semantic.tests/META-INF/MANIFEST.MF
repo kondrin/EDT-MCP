@@ -2,7 +2,7 @@ Manifest-Version: 1.0
 Bundle-ManifestVersion: 2
 Bundle-Name: EDT MCP Semantic Search Tests
 Bundle-SymbolicName: com.ditrix.edt.mcp.server.semantic.tests
-Bundle-Version: 1.0.0.qualifier
+Bundle-Version: 103.0.0.qualifier
 Bundle-Vendor: DitriX
 Fragment-Host: com.ditrix.edt.mcp.server.semantic;bundle-version="1.0.0"
 Bundle-RequiredExecutionEnvironment: JavaSE-17

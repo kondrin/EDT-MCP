@@ -3,11 +3,11 @@ Bundle-ManifestVersion: 2
 Bundle-Name: EDT MCP Semantic Search
 Bundle-Vendor: DitriX
 Bundle-SymbolicName: com.ditrix.edt.mcp.server.semantic;singleton:=true
-Bundle-Version: 1.0.0.qualifier
+Bundle-Version: 103.0.0.qualifier
 Bundle-RequiredExecutionEnvironment: JavaSE-17
 Bundle-Localization: plugin
 Service-Component: OSGI-INF/semantic.xml
-Require-Bundle: com.ditrix.edt.mcp.server.semantic.api;bundle-version="[1.0.0,2.0.0)",
+Require-Bundle: com.ditrix.edt.mcp.server.semantic.api;bundle-version="[1.0.0,1000.0.0)",
  org.apache.lucene.core;bundle-version="[10.3,10.4)",
  org.apache.lucene.analysis-common;bundle-version="[10.3,10.4)",
  org.eclipse.ui,
