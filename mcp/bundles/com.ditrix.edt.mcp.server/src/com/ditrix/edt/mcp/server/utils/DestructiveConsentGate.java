@@ -169,7 +169,9 @@ public final class DestructiveConsentGate // NOSONAR intentional singleton (Ecli
         // free path asks nothing — see MergeRulesTool#writeUnderMutex.
         "merge_rules", //$NON-NLS-1$
         // Direct tool calls only. Workmate chat follows its own interaction model.
-        "ask_workmate" //$NON-NLS-1$
+        "ask_workmate", //$NON-NLS-1$
+        // One file, one path, after a preview of what goes: the only root-file write that destroys content.
+        "delete_allowed_file" //$NON-NLS-1$
     );
 
     /** Use the filtered Workmate catalogue visible in Preferences, including tools pending opt-in. */

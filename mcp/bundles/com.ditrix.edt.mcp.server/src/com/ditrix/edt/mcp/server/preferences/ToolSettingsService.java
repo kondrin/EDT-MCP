@@ -155,6 +155,13 @@ public final class ToolSettingsService implements ToolPolicy // NOSONAR intentio
         Set.of("list_allowed_root", "read_allowed_file", "write_allowed_file");
     private static final Set<String> REVIEW_V33 = Set.of("write_allowed_file");
 
+    // The folder writer and the file deleter: neither belongs in a read-only profile, and Analysis
+    // Only keeps the whole BSL Code group off.
+    private static final Set<String> ANALYSIS_V34 =
+        Set.of("create_allowed_folder", "delete_allowed_file");
+    private static final Set<String> REVIEW_V34 =
+        Set.of("create_allowed_folder", "delete_allowed_file");
+
     /** Actual disabled-name additions registered for each Analysis Only migration. */
     static final Map<Integer, Set<String>> ANALYSIS_ONLY_MIGRATION_ADDITIONS_BY_VERSION = Map.ofEntries(
         Map.entry(1, STORED_PROFILE_V1_ADDITIONS),
@@ -187,7 +194,8 @@ public final class ToolSettingsService implements ToolPolicy // NOSONAR intentio
         Map.entry(30, READ_ONLY_V30_ADDITIONS),
         Map.entry(31, ANALYSIS_V31),
         Map.entry(32, READ_ONLY_V32_ADDITIONS),
-        Map.entry(33, ANALYSIS_V33));
+        Map.entry(33, ANALYSIS_V33),
+        Map.entry(34, ANALYSIS_V34));
 
     /** Actual disabled-name additions registered for each Code Review migration. */
     static final Map<Integer, Set<String>> CODE_REVIEW_MIGRATION_ADDITIONS_BY_VERSION = Map.ofEntries(
@@ -220,7 +228,8 @@ public final class ToolSettingsService implements ToolPolicy // NOSONAR intentio
         Map.entry(30, READ_ONLY_V30_ADDITIONS),
         Map.entry(31, REVIEW_V31),
         Map.entry(32, READ_ONLY_V32_ADDITIONS),
-        Map.entry(33, REVIEW_V33));
+        Map.entry(33, REVIEW_V33),
+        Map.entry(34, REVIEW_V34));
 
     /*
      * Frozen history for v1-v12 and the one-shot v13 stamp only. Newer preset-owed steps use
@@ -367,7 +376,11 @@ public final class ToolSettingsService implements ToolPolicy // NOSONAR intentio
         // write_allowed_file replaces a file on disk, so neither read-only preset may gain it; the two
         // readers follow their group: Analysis Only keeps the whole BSL Code group off.
         new MigrationStep(33, (store, disabled) ->
-            migrateRootFileToolsIntoPresets(storedPreset(store), disabled)));
+            migrateRootFileToolsIntoPresets(storedPreset(store), disabled)),
+        // create_allowed_folder writes to the tree and delete_allowed_file destroys a file: a stored
+        // read-only profile must not gain either.
+        new MigrationStep(34, (store, disabled) ->
+            migrateFolderToolAndDeleterIntoPresets(storedPreset(store), disabled)));
 
     private static final ToolSettingsService INSTANCE = new ToolSettingsService();
 
@@ -651,6 +664,14 @@ public final class ToolSettingsService implements ToolPolicy // NOSONAR intentio
     {
         if (preset == ToolPreset.ANALYSIS_ONLY) { return disabled.addAll(ANALYSIS_V33); }
         if (preset == ToolPreset.CODE_REVIEW) { return disabled.addAll(REVIEW_V33); }
+        return false;
+    }
+
+    /** The v34 step: adds the folder writer and the file deleter a read-only preset keeps off. */
+    private static boolean migrateFolderToolAndDeleterIntoPresets(ToolPreset preset, Set<String> disabled)
+    {
+        if (preset == ToolPreset.ANALYSIS_ONLY) { return disabled.addAll(ANALYSIS_V34); }
+        if (preset == ToolPreset.CODE_REVIEW) { return disabled.addAll(REVIEW_V34); }
         return false;
     }
 

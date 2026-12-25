@@ -75,7 +75,8 @@ public enum ToolGroup
         "get_form_layout_snapshot", //$NON-NLS-1$
         "get_form_screenshot", "get_template_screenshot", "validate_query", //$NON-NLS-1$ //$NON-NLS-2$ //$NON-NLS-3$
         "validate_form_model",
-        "list_allowed_root", "read_allowed_file", "write_allowed_file"), //$NON-NLS-1$ //$NON-NLS-2$ //$NON-NLS-3$
+        "list_allowed_root", "read_allowed_file", "write_allowed_file",
+        "create_allowed_folder", "delete_allowed_file"), //$NON-NLS-1$ //$NON-NLS-2$ //$NON-NLS-3$
 
     REFACTORING("refactoring", "Refactoring", //$NON-NLS-1$ //$NON-NLS-2$
         "Metadata and DCS create, inspect, rename, adopt, delete, and property management", //$NON-NLS-1$

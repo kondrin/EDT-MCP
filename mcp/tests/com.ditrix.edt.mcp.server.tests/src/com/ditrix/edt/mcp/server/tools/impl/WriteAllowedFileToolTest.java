@@ -2,6 +2,7 @@
 // Copyright (C) 2026 DitriX
 package com.ditrix.edt.mcp.server.tools.impl;
 
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
@@ -107,11 +108,25 @@ public class WriteAllowedFileToolTest
     }
 
     @Test
-    public void refusesAnAbsentParentFolderInsteadOfCreatingOne() throws Exception
+    public void writesIntoAFolderItCreatedAndNamesWhatItMade() throws Exception
     {
-        String answer = write("absent/deep/file.bsl", "x\n", null);
+        String answer = write("Подсистема/Модуль.bsl", "Тест\n", null);
+        assertFalse(answer, ToolResult.isErrorPayload(answer));
+        assertTrue(answer, answer.contains("Created folders"));
+        assertTrue(answer, answer.contains("Подсистема"));
+        assertTrue(Files.isDirectory(folder.resolve("Подсистема")));
+        assertTrue(Files.isRegularFile(folder.resolve("Подсистема").resolve("Модуль.bsl")));
+    }
+
+    @Test
+    public void doesNotCreateAFolderThatAlreadyExistsAsAFile() throws Exception
+    {
+        Files.writeString(folder.resolve("занято.txt"), "x");
+        String answer = write("занято.txt/внутри.bsl", "y\n", null);
         assertTrue(answer, ToolResult.isErrorPayload(answer));
-        assertFalse(Files.exists(folder.resolve("absent")));
+        assertFalse(Files.exists(folder.resolve("занято.txt").resolve("внутри.bsl")));
+        assertEquals("the file that blocked the path is untouched", "x",
+            Files.readString(folder.resolve("занято.txt")));
     }
 
     @Test
@@ -138,10 +153,5 @@ public class WriteAllowedFileToolTest
     {
         assertFalse(ToolResult.isErrorPayload(write("empty.txt", "", null)));
         assertEquals(0L, Files.size(folder.resolve("empty.txt")));
-    }
-
-    private static void assertEquals(long expected, long actual)
-    {
-        org.junit.Assert.assertEquals(expected, actual);
     }
 }

@@ -136,7 +136,7 @@ public final class PreferenceConstants
      * 31 = recorded read-only profiles exclude semantic indexing; Analysis Only also excludes semantic search.
      * 32 = recorded read-only profiles exclude move_methods.
      */
-    public static final int TOOL_PREFS_MIGRATION_VERSION = 33;
+    public static final int TOOL_PREFS_MIGRATION_VERSION = 34;
 
     /** Explicit opt-ins: raw git commands, the external Workmate agent and buffered form screenshots. */
     public static final String DEFAULT_DISABLED_TOOLS = String.join(",", ToolPolicy.DEFAULT_DISABLED); //$NON-NLS-1$

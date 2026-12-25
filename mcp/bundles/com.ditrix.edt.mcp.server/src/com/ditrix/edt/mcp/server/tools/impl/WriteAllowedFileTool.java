@@ -32,8 +32,8 @@ public class WriteAllowedFileTool implements IMcpTool
             + " byte for byte as UTF-8. Only these suffixes are accepted: "
             + String.join(", ", RootTextFiles.sortedExtensions())
             + "; an executable is never among them. A path that already holds a file is refused until"
-            + " the caller says allowReplace=true. The parent folder must already exist. Full parameters"
-            + " and examples: call get_tool_guide('write_allowed_file').";
+            + " the caller says allowReplace=true; a missing parent folder is created and named in the"
+            + " answer. Full parameters and examples: call get_tool_guide('write_allowed_file').";
     }
 
     @Override
@@ -58,12 +58,18 @@ public class WriteAllowedFileTool implements IMcpTool
             boolean allowReplace = JsonUtils.extractBooleanArgument(params, ALLOW_REPLACE, false, true);
             RootTextFiles.Written written = RootTextFiles.write(AllowedRoots.resolve(value, "path"), content,
                 allowReplace ? RootTextFiles.Mode.REPLACE : RootTextFiles.Mode.CREATE);
-            return "## " + written.location() + '\n'
-                + (written.replaced() ? "Replaced" : "Created") + " " + written.bytes() + " bytes, "
-                + written.eol() + " line endings."
-                + (written.replaced() ? " The previous content is gone; read_allowed_file now returns"
-                    + " this text." : " Read it back with read_allowed_file(path='"
-                    + written.location() + "').");
+            StringBuilder answer = new StringBuilder("## ").append(written.location()).append('\n')
+                .append(written.replaced() ? "Replaced " : "Created ").append(written.bytes())
+                .append(" bytes, ").append(written.eol()).append(" line endings.");
+            if (!written.createdFolders().isEmpty())
+            {
+                answer.append("\n\nCreated folders: ").append(String.join(", ", written.createdFolders()))
+                    .append(". Check the path was the one intended.");
+            }
+            answer.append(written.replaced() ? " The previous content is gone; read_allowed_file now"
+                + " returns this text." : " Read it back with read_allowed_file(path='"
+                + written.location() + "').");
+            return answer.toString();
         }
         catch (Exception e)
         {

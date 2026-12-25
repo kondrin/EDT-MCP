@@ -72,7 +72,9 @@ public enum ToolPreset
             "semantic_index",
             "project_checks", //$NON-NLS-1$
             "clean_project",
-            "write_allowed_file"); //$NON-NLS-1$
+            "write_allowed_file",
+            "create_allowed_folder",
+            "delete_allowed_file"); //$NON-NLS-1$
 
         private ReadOnlyPolicy()
         {

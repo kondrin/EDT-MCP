@@ -83,7 +83,8 @@ public final class RootTextFiles
     }
 
     /** The result of a write, so the answer can say what actually happened. */
-    public record Written(String location, boolean replaced, long bytes, String eol)
+    public record Written(String location, boolean replaced, long bytes, String eol,
+        List<String> createdFolders)
     {
     }
 
@@ -329,6 +330,79 @@ public final class RootTextFiles
         return lf > 0 ? "lf" : (crlf > 0 ? "crlf" : "cr");
     }
 
+    /**
+     * The folders up to a location, created when they are missing. An existing folder is not an error:
+     * the caller asked for a shape that is already there, and the answer says so with an empty list.
+     *
+     * @param location a folder location already resolved through {@link AllowedRoots}
+     * @return the locations of the folders this call made, outermost first
+     * @throws IOException the folders could not be created
+     */
+    public static List<String> createFolder(AllowedRoots.Location location) throws IOException
+    {
+        Path folder = location.path();
+        if (Files.isDirectory(folder))
+        {
+            return List.of();
+        }
+        if (Files.exists(folder))
+        {
+            throw Refusals.argument(location.display() + " is already a file; this tool creates folders,"
+                + " and it deletes nothing. Nothing was created.");
+        }
+        return createFolders(location, folder);
+    }
+
+    /**
+     * The size of the one file a caller named, refusing a folder or a missing path. Split from
+     * {@link #removeFile} because a destructive call shows its preview and asks for consent between
+     * these two steps, and the second one re-checks what the first saw.
+     *
+     * @param location a file location already resolved through {@link AllowedRoots}
+     * @return the file's size, for the preview
+     * @throws IOException the file could not be read
+     */
+    public static long requireFile(AllowedRoots.Location location) throws IOException
+    {
+        Path file = location.path();
+        if (Files.isDirectory(file))
+        {
+            throw Refusals.argument(location.display() + " is a folder; this tool deletes one file, and"
+                + " it never removes a tree.");
+        }
+        if (!Files.isRegularFile(file))
+        {
+            throw Refusals.argument("There is no file at " + location.display() + ". Nothing was deleted.");
+        }
+        return Files.size(file);
+    }
+
+    /**
+     * Removes the one file a caller named, re-checking both that it is still the kind of thing the
+     * preview described and that it is still inside its root.
+     *
+     * @param location a file location already resolved through {@link AllowedRoots}
+     * @return the size of the file that was there
+     * @throws IOException the file could not be removed
+     */
+    public static long removeFile(AllowedRoots.Location location) throws IOException
+    {
+        Path file = location.path();
+        if (!Files.isRegularFile(file))
+        {
+            throw Refusals.argument(location.display() + " is no longer the file the preview described;"
+                + " nothing was deleted.");
+        }
+        if (!AllowedRoots.contains(file))
+        {
+            throw Refusals.argument("The location of " + location.display()
+                + " can no longer be verified inside its root; nothing was deleted.");
+        }
+        long bytes = Files.size(file);
+        Files.delete(file);
+        return bytes;
+    }
+
     // ==================== writing ====================
 
     /**
@@ -365,6 +439,7 @@ public final class RootTextFiles
                 + MAX_WRITE_BYTES + "-byte limit of this tool; write it in parts outside MCP.");
         }
         boolean replaced = Files.isRegularFile(file);
+        List<String> created = List.of();
         if (replaced && mode == Mode.CREATE)
         {
             throw Refusals.argument(location.display() + " already holds a file. Pass allowReplace=true"
@@ -377,8 +452,7 @@ public final class RootTextFiles
         }
         if (!replaced && file.getParent() != null && !Files.isDirectory(file.getParent()))
         {
-            throw Refusals.argument("There is no folder for " + location.display()
-                + "; create the folder in the file system first, this tool writes files only.");
+            created = createFolders(location, file.getParent());
         }
         Path staged = stage(file, bytes);
         try
@@ -389,7 +463,72 @@ public final class RootTextFiles
         {
             deleteQuietly(staged);
         }
-        return new Written(location.display(), replaced, bytes.length, dominantEol(content));
+        return new Written(location.display(), replaced, bytes.length, dominantEol(content), created);
+    }
+
+    /**
+     * The folders between a root and the file being written, created when they are missing, as every
+     * other writer under a root does. A typo in a path costs a new folder, so the caller is told
+     * exactly which folders this write made; what is never done is create through something that
+     * already exists as a file, or land outside the root because a created level turned out to be
+     * a link.
+     *
+     * @param location the caller's resolved file
+     * @param folder the parent folder the write needs
+     * @return the locations of the folders this call created, outermost first
+     * @throws Refusals' {@link Refusals#argument} when the folders cannot be made or cannot be trusted
+     */
+    private static List<String> createFolders(AllowedRoots.Location location, Path folder)
+        throws IOException
+    {
+        if (!AllowedRoots.contains(folder))
+        {
+            throw Refusals.argument("The folder for " + location.display()
+                + " is not verifiably inside its root; nothing was written.");
+        }
+        if (Files.exists(folder) && !Files.isDirectory(folder))
+        {
+            throw Refusals.argument("Part of the path of " + location.display()
+                + " is an existing file, so the folder cannot be created; nothing was written.");
+        }
+        List<String> missing = new ArrayList<>();
+        for (Path path = folder; path != null && !Files.exists(path); path = path.getParent())
+        {
+            missing.add(0, path.toString());
+        }
+        Files.createDirectories(folder);
+        if (!AllowedRoots.contains(folder))
+        {
+            // A created level that turned out to lead out of the root: the file must not go in.
+            for (int i = missing.size() - 1; i >= 0; i--)
+            {
+                deleteIfEmpty(Path.of(missing.get(i)));
+            }
+            throw Refusals.argument("The folder created for " + location.display()
+                + " leads outside its root; nothing was written.");
+        }
+        List<String> created = new ArrayList<>();
+        for (String path : missing)
+        {
+            created.add(AllowedRoots.displayOr(Path.of(path), ""));
+        }
+        return List.copyOf(created);
+    }
+
+    /** Removes a folder this call made, when it is still empty; a folder with anything in it stays. */
+    private static void deleteIfEmpty(Path folder)
+    {
+        try (var children = Files.list(folder))
+        {
+            if (children.findAny().isEmpty())
+            {
+                Files.deleteIfExists(folder);
+            }
+        }
+        catch (IOException e)
+        {
+            // An empty leftover names itself in the next listing; a stuck delete names nothing.
+        }
     }
 
     /** Why this write is refused before anything is touched, or {@code null} when it may proceed. */
