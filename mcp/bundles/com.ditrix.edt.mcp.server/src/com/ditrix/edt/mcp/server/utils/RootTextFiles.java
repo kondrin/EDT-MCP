@@ -9,7 +9,6 @@ import java.nio.charset.CodingErrorAction;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.Files;
-import java.nio.file.InvalidPathException;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.time.Instant;
@@ -17,17 +16,16 @@ import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
-import java.util.Set;
 
 import com.ditrix.edt.mcp.server.host.Log;
 
 /**
- * Plain text files inside an Allowed root: the listing, the read window and the write of the three
- * root-file tools. Containment is never decided here — {@link AllowedRoots} owns it, and every
- * location arriving has already passed through it. What this class owns is what a root file may be
- * written as (extension), how large it may get, what the bytes say about their encoding, and how a
- * replacement is staged so a half-written file is never what a reader finds.
+ * Plain text files inside an Allowed root: the listing, the read window and the write of the root-file
+ * tools. Containment is never decided here — {@link AllowedRoots} owns it, and every location
+ * arriving has already passed through it. Which file type may be written is not decided here either,
+ * that is {@link WritableExtensions}. What this class owns is how large a file may get, what the
+ * bytes say about their encoding, and how a replacement is staged so a half-written file is never
+ * what a reader finds.
  * <p>
  * The write allow-list is a deny of executables, not a general "any text" promise: a file the model
  * could name {@code setup.bat} in a folder that EDT or Windows might later run is a different threat
@@ -49,10 +47,6 @@ public final class RootTextFiles
 
     /** Entries collected before a listing stops; a folder this deep is not a data directory. */
     public static final int MAX_LIST_ENTRIES = 5000;
-
-    /** Suffixes a caller may write, lowercase and without the dot. An executable is never among them. */
-    static final Set<String> WRITABLE_EXTENSIONS = Set.of(
-        "bsl", "md", "txt", "properties", "json", "xml", "ini", "csv");
 
     /** Printed with the entries of a listing so a caller can tell a page from the whole folder. */
     private static final DateTimeFormatter MODIFIED = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm")
@@ -531,15 +525,16 @@ public final class RootTextFiles
         }
     }
 
-    /** Why this write is refused before anything is touched, or {@code null} when it may proceed. */
+    /**
+     * Why this write is refused before anything is touched, or {@code null} when it may proceed. The
+     * file type is decided by {@link WritableExtensions}, the one owner of that rule.
+     */
     static String writeRefusal(AllowedRoots.Location location, String content, Path file)
     {
-        String extension = extensionOf(file.getFileName().toString());
-        if (extension == null || !WRITABLE_EXTENSIONS.contains(extension))
+        String typeProblem = WritableExtensions.refusal(file.getFileName().toString());
+        if (typeProblem != null)
         {
-            return "This tool writes only these file types: " + String.join(", ", sortedExtensions())
-                + ". '" + file.getFileName() + "' is not one of them, so nothing was written."
-                + " An executable is never among the accepted types.";
+            return typeProblem;
         }
         if (content == null)
         {
@@ -551,23 +546,6 @@ public final class RootTextFiles
             return location.display() + " is a folder; this tool writes a file.";
         }
         return null;
-    }
-
-    /** The writable suffixes in a stable order, for messages and for the schema description. */
-    public static List<String> sortedExtensions()
-    {
-        return WRITABLE_EXTENSIONS.stream().sorted().toList();
-    }
-
-    /** The lowercase suffix of a name without its dot, or {@code null} when it has none. */
-    static String extensionOf(String name)
-    {
-        int dot = name.lastIndexOf('.');
-        if (dot < 0 || dot == name.length() - 1)
-        {
-            return null;
-        }
-        return name.substring(dot + 1).toLowerCase(Locale.ROOT);
     }
 
     private static boolean startsWithBom(Path file) throws IOException
@@ -633,20 +611,6 @@ public final class RootTextFiles
         catch (IOException e)
         {
             // The staged file is a dot-file in the user's own folder; its loss is not worth a failure.
-        }
-    }
-
-    /** Whether a name has a suffix this class would write. */
-    public static boolean isWritableName(String name)
-    {
-        try
-        {
-            String extension = extensionOf(Path.of(name).getFileName().toString());
-            return extension != null && WRITABLE_EXTENSIONS.contains(extension);
-        }
-        catch (InvalidPathException e)
-        {
-            return false;
         }
     }
 }

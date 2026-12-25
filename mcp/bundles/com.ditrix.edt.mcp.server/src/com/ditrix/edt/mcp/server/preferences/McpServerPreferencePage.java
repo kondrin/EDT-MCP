@@ -113,8 +113,10 @@ public class McpServerPreferencePage extends PreferencePage implements IWorkbenc
     public boolean performOk()
     {
         String rootsProblem = generalTab.allowedRootsProblem();
-        setErrorMessage(rootsProblem);
-        if (rootsProblem != null)
+        String extensionsProblem = rootsProblem == null ? generalTab.writableExtensionsProblem() : null;
+        String problem = rootsProblem != null ? rootsProblem : extensionsProblem;
+        setErrorMessage(problem);
+        if (problem != null)
         {
             return false;
         }

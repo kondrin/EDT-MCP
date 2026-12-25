@@ -28,6 +28,8 @@ public class PreferenceInitializer extends AbstractPreferenceInitializer
         store.setDefault(PreferenceConstants.PREF_HTTP_ENABLED, PreferenceConstants.DEFAULT_HTTP_ENABLED);
         store.setDefault(PreferenceConstants.PREF_AUTO_START, PreferenceConstants.DEFAULT_AUTO_START);
         store.setDefault(ToolPreferences.PREF_ALLOWED_ROOTS, ToolPreferences.DEFAULT_ALLOWED_ROOTS);
+        store.setDefault(ToolPreferences.PREF_WRITABLE_EXTENSIONS,
+            ToolPreferences.DEFAULT_WRITABLE_EXTENSIONS);
         store.setDefault(ToolPreferences.PREF_CHECKS_FOLDER, ToolPreferences.DEFAULT_CHECKS_FOLDER);
         store.setDefault(PreferenceConstants.PREF_PLAIN_TEXT_MODE, PreferenceConstants.DEFAULT_PLAIN_TEXT_MODE);
         store.setDefault(ToolPreferences.PREF_ALLOW_UI_NAVIGATION,

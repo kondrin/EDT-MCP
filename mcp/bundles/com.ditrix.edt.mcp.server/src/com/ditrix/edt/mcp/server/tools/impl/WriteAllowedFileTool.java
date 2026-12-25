@@ -29,11 +29,12 @@ public class WriteAllowedFileTool implements IMcpTool
     public String getDescription()
     {
         return "Writes a whole text file inside an Allowed root, addressed as '<root>/<relative path>',"
-            + " byte for byte as UTF-8. Only these suffixes are accepted: "
-            + String.join(", ", RootTextFiles.sortedExtensions())
-            + "; an executable is never among them. A path that already holds a file is refused until"
-            + " the caller says allowReplace=true; a missing parent folder is created and named in the"
-            + " answer. Full parameters and examples: call get_tool_guide('write_allowed_file').";
+            + " byte for byte as UTF-8. The file name must carry an extension, and that extension must"
+            + " be one the user listed in Writable extensions (EDT Preferences > MCP Server);"
+            + " executables are never writable, listed or not. A path that already holds a file is"
+            + " refused until the caller says allowReplace=true; a missing parent folder is created"
+            + " and named in the answer. Full parameters and examples: call"
+            + " get_tool_guide('write_allowed_file').";
     }
 
     @Override
