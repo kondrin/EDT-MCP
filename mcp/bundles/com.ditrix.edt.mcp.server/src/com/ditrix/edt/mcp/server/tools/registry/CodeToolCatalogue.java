@@ -17,7 +17,9 @@ import com.ditrix.edt.mcp.server.tools.impl.GetOutgoingStructuresTool;
 import com.ditrix.edt.mcp.server.tools.impl.GetSymbolInfoTool;
 import com.ditrix.edt.mcp.server.tools.impl.GetTemplateScreenshotTool;
 import com.ditrix.edt.mcp.server.tools.impl.GoToDefinitionTool;
+import com.ditrix.edt.mcp.server.tools.impl.ListAllowedRootTool;
 import com.ditrix.edt.mcp.server.tools.impl.ListModulesTool;
+import com.ditrix.edt.mcp.server.tools.impl.ReadAllowedFileTool;
 import com.ditrix.edt.mcp.server.tools.impl.ReadMethodSourceTool;
 import com.ditrix.edt.mcp.server.tools.impl.ReadModuleSourceTool;
 import com.ditrix.edt.mcp.server.tools.impl.OpenEditorTool;
@@ -27,6 +29,7 @@ import com.ditrix.edt.mcp.server.tools.impl.SemanticIndexTool;
 import com.ditrix.edt.mcp.server.tools.impl.SearchInDcsTool;
 import com.ditrix.edt.mcp.server.tools.impl.ValidateFormModelTool;
 import com.ditrix.edt.mcp.server.tools.impl.ValidateQueryTool;
+import com.ditrix.edt.mcp.server.tools.impl.WriteAllowedFileTool;
 import com.ditrix.edt.mcp.server.tools.impl.WriteModuleSourceTool;
 
 /** Code tools in their public listing order. */
@@ -56,5 +59,9 @@ final class CodeToolCatalogue
         catalogue.add(new GetTemplateScreenshotTool());
         catalogue.add(new ValidateQueryTool());
         catalogue.add(new ValidateFormModelTool());
+        // Text files outside a project, inside a named Allowed root.
+        catalogue.add(new ListAllowedRootTool());
+        catalogue.add(new ReadAllowedFileTool());
+        catalogue.add(new WriteAllowedFileTool());
     }
 }

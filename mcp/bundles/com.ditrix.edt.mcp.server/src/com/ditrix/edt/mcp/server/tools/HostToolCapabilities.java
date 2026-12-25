@@ -122,6 +122,9 @@ public final class HostToolCapabilities
         define("get_template_screenshot", Capability.WINDOWED_ONLY, "Real headless CommonTemplate.PrintForm capture reports moxel presentation service unavailable; TemplateScreenshotHelper requires Display.getCurrent and an SWT Shell");
         define("validate_query", Capability.HEADLESS, EDT_2026_2_2_REAL);
         define("validate_form_model", Capability.HEADLESS, CORE_FILE_SERVICE_PATH_PLATFORM);
+        define("list_allowed_root", Capability.HEADLESS, "Local folder listing under AllowedRoots; no EDT model or UI, unit fixtures cover walk, links and paging");
+        define("read_allowed_file", Capability.HEADLESS, "Local UTF-8 text read under AllowedRoots; no EDT model or UI, unit fixtures cover windowing, EOL, BOM and refusals");
+        define("write_allowed_file", Capability.HEADLESS, "Local staged write under AllowedRoots; no EDT model or UI, unit fixtures cover create/replace, suffix and size limits");
         define("rename_metadata_object", Capability.HEADLESS, EDT_2026_2_2_REAL_2);
         define("delete_metadata", Capability.HEADLESS, EDT_2026_2_2_REAL_2);
         define("create_metadata", Capability.HEADLESS, EDT_2026_2_2_REAL);
