@@ -58,6 +58,8 @@ public final class ToolAnnotationClassifier
         "standalone_server", //$NON-NLS-1$
         "rename_metadata_object", //$NON-NLS-1$
         "delete_project", //$NON-NLS-1$
+        // One file under an Allowed root, gone with no undo and no revision here.
+        "delete_allowed_file",
         "delete_launch_config", //$NON-NLS-1$
         "delete_infobase", //$NON-NLS-1$
         "cancel_job", //$NON-NLS-1$

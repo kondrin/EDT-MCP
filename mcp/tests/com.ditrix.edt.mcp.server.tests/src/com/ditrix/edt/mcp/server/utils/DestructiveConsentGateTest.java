@@ -309,6 +309,8 @@ public class DestructiveConsentGateTest
                 "delete_infobase", "infobase_sessions", "infobase_extensions", "standalone_server", "modify_metadata", //$NON-NLS-1$ //$NON-NLS-2$ //$NON-NLS-3$ //$NON-NLS-4$
                 "dcs", "git", "business_process_route_map", "project_checks", //$NON-NLS-1$ //$NON-NLS-2$ //$NON-NLS-3$ //$NON-NLS-4$
                 "merge_rules", "ask_workmate", "manage_profiling_results", "manage_tech_log", //$NON-NLS-1$ //$NON-NLS-2$
+                // The root-file deleter: one file, no undo and no revision on this server.
+                "delete_allowed_file",
                 "write_module_source"), //$NON-NLS-1$
             DestructiveConsentGate.GATED_TOOLS);
     }

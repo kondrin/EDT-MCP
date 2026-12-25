@@ -59,7 +59,9 @@ public class AllowedRootsAdoptionRatchetTest
         Map.entry("create_metadata", Set.of("templateFile")),
         Map.entry("list_allowed_root", Set.of("path")),
         Map.entry("read_allowed_file", Set.of("path")),
-        Map.entry("write_allowed_file", Set.of("path")))); //$NON-NLS-1$ //$NON-NLS-2$
+        Map.entry("write_allowed_file", Set.of("path")),
+        Map.entry("create_allowed_folder", Set.of("path")),
+        Map.entry("delete_allowed_file", Set.of("path")))); //$NON-NLS-1$ //$NON-NLS-2$
 
     /** A parameter name that reads as a filesystem location. */
     private static final Pattern PATH_LIKE = Pattern.compile("(?i).*(path|dir|directory|file|folder|location)"); //$NON-NLS-1$

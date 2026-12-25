@@ -7,7 +7,9 @@ It writes the file as it was given, byte for byte, in UTF-8. It does not reforma
 - To replace a file after reading it with `read_allowed_file`, sending back the same line endings and byte-order mark.
 
 ## Creating and replacing
-A path that already holds a file is refused until the call says `allowReplace=true`. That is the whole point of the parameter: a create is additive and safe, a replacement destroys what was there, and the two must not be the same request by default. Nothing in this tool deletes a file, and it never creates a folder — the parent must already exist, because a typo in a path should cost a refusal rather than a new directory tree.
+A path that already holds a file is refused until the call says `allowReplace=true`. That is the whole point of the parameter: a create is additive and safe, a replacement destroys what was there, and the two must not be the same request by default. Nothing in this tool deletes a file.
+
+A missing parent folder is created, as every other writer under a root does, and the answer names the folders it made — a typo in a path costs a new folder, so the write says so instead of hiding it. What it will not do is create through something that already exists as a file, or write into a folder that leads outside the root: a level that turns out to be a link out of the root is refused, and the folders this call made are removed again.
 
 ## Accepted file types
 Only these suffixes are written: `bsl`, `md`, `txt`, `properties`, `json`, `xml`, `ini`, `csv`. The list is fixed in the code and no preference widens it. A file the user could later run — `.bat`, `.cmd`, `.ps1`, `.vbs`, `.exe`, `.jar` and anything else executable — is refused, because this tool's purpose is text, and a folder the model can write into must not become a folder something can be made to run from.

@@ -125,6 +125,8 @@ public final class HostToolCapabilities
         define("list_allowed_root", Capability.HEADLESS, "Local folder listing under AllowedRoots; no EDT model or UI, unit fixtures cover walk, links and paging");
         define("read_allowed_file", Capability.HEADLESS, "Local UTF-8 text read under AllowedRoots; no EDT model or UI, unit fixtures cover windowing, EOL, BOM and refusals");
         define("write_allowed_file", Capability.HEADLESS, "Local staged write under AllowedRoots; no EDT model or UI, unit fixtures cover create/replace, suffix and size limits");
+        define("create_allowed_folder", Capability.HEADLESS, "Local folder creation under AllowedRoots; no EDT model or UI, unit fixtures cover creation, an existing folder and the file-in-the-way refusal");
+        define("delete_allowed_file", Capability.HEADLESS, "Local single-file delete under AllowedRoots; a headless host answers consent ALLOW, and unit fixtures cover both verdicts");
         define("rename_metadata_object", Capability.HEADLESS, EDT_2026_2_2_REAL_2);
         define("delete_metadata", Capability.HEADLESS, EDT_2026_2_2_REAL_2);
         define("create_metadata", Capability.HEADLESS, EDT_2026_2_2_REAL);

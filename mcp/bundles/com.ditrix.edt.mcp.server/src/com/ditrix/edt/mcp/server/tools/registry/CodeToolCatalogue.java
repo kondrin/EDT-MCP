@@ -9,6 +9,8 @@ package com.ditrix.edt.mcp.server.tools.registry;
 import java.util.List;
 
 import com.ditrix.edt.mcp.server.tools.IMcpTool;
+import com.ditrix.edt.mcp.server.tools.impl.CreateAllowedFolderTool;
+import com.ditrix.edt.mcp.server.tools.impl.DeleteAllowedFileTool;
 import com.ditrix.edt.mcp.server.tools.impl.GetFormLayoutSnapshotTool;
 import com.ditrix.edt.mcp.server.tools.impl.GetFormScreenshotTool;
 import com.ditrix.edt.mcp.server.tools.impl.GetMethodCallHierarchyTool;
@@ -63,5 +65,7 @@ final class CodeToolCatalogue
         catalogue.add(new ListAllowedRootTool());
         catalogue.add(new ReadAllowedFileTool());
         catalogue.add(new WriteAllowedFileTool());
+        catalogue.add(new CreateAllowedFolderTool());
+        catalogue.add(new DeleteAllowedFileTool());
     }
 }
