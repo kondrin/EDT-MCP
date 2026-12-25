@@ -74,7 +74,8 @@ public enum ToolPreset
             "clean_project",
             "write_allowed_file",
             "create_allowed_folder",
-            "delete_allowed_file"); //$NON-NLS-1$
+            "delete_allowed_file",
+            "delete_allowed_folder"); //$NON-NLS-1$
 
         private ReadOnlyPolicy()
         {

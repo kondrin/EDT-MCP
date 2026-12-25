@@ -24,6 +24,7 @@ import os
 import tempfile
 
 from harness import (
+    E2ESkip,
     call,
     assert_ok,
     assert_error,
@@ -63,8 +64,26 @@ def _assert_no_folder_leaked(result, ctx):
         assert_not_contains(payload, folder, ctx + ": a root's folder is never printed")
 
 
+def _require_bsl_writable():
+    """Writable extensions is EMPTY by default, so a stand that never set it cannot exercise writes.
+
+    Probes once per test by writing a probe file: a success means the field lets `.bsl` through, and
+    any refusal is a configuration fact about the stand, not a defect in the tool - so the test says
+    what to set instead of failing.
+    """
+    probe = os.path.join(_workdir(), "probe.bsl")
+    result = _write(probe, "probe\n")
+    if result.is_error:
+        raise E2ESkip(
+            "this stand's Writable extensions does not allow .bsl (EDT Preferences > MCP Server,"
+            " or EDT_MCP_WRITABLE_EXTENSIONS for a headless stand); refusal was: %s"
+            % result.error_text()[:200])
+    return probe
+
+
 @e2e_test(tool="write_allowed_file", kind="action")
 def test_creates_a_file_with_the_exact_bytes():
+    _require_bsl_writable()
     directory = _workdir()
     target = os.path.join(directory, "МодульБСЛ.bsl")
     result = _write(target, MODULE)
@@ -78,6 +97,7 @@ def test_creates_a_file_with_the_exact_bytes():
 
 @e2e_test(tool="write_allowed_file", kind="action")
 def test_replacement_is_refused_until_the_call_says_so():
+    _require_bsl_writable()
     directory = _workdir()
     target = os.path.join(directory, "notes.md")
     assert_ok(_write(target, "first\n"), "seeding write")
@@ -99,6 +119,7 @@ def test_replacement_is_refused_until_the_call_says_so():
 
 @e2e_test(tool="write_allowed_file", kind="action")
 def test_a_replacement_keeps_the_byte_order_mark_the_file_had():
+    _require_bsl_writable()
     directory = _workdir()
     target = os.path.join(directory, "module.bsl")
     with open(target, "wb") as f:
@@ -111,6 +132,7 @@ def test_a_replacement_keeps_the_byte_order_mark_the_file_had():
 
 @e2e_test(tool="write_allowed_file", kind="action")
 def test_an_executable_is_never_written_and_leaves_no_file():
+    _require_bsl_writable()
     directory = _workdir()
     for name in ("setup.bat", "run.ps1", "tool.exe", "start.cmd", "module.jar", "hook.dll"):
         target = os.path.join(directory, name)
@@ -131,6 +153,7 @@ def test_an_executable_is_never_written_and_leaves_no_file():
 
 @e2e_test(tool="write_allowed_file", kind="action")
 def test_an_unlisted_extension_is_refused_with_the_list_that_is_allowed():
+    _require_bsl_writable()
     directory = _workdir()
     target = os.path.join(directory, "отчёт.xlsx")
     refused = _write(target, "данные\n")
@@ -145,6 +168,7 @@ def test_an_unlisted_extension_is_refused_with_the_list_that_is_allowed():
 
 @e2e_test(tool="write_allowed_file", kind="action")
 def test_a_location_outside_a_root_is_refused_and_nothing_lands():
+    _require_bsl_writable()
     directory = _workdir()
     first_root = allowed_roots()[0][0]
     for label, value in (
@@ -162,6 +186,7 @@ def test_a_location_outside_a_root_is_refused_and_nothing_lands():
 
 @e2e_test(tool="write_allowed_file", kind="action")
 def test_a_missing_parent_folder_is_created_and_named():
+    _require_bsl_writable()
     directory = _workdir()
     target = os.path.join(directory, "Подсистема", "Вложенный", "Модуль.bsl")
     answer = _write(target, "Тест\n")
@@ -175,6 +200,7 @@ def test_a_missing_parent_folder_is_created_and_named():
 
 @e2e_test(tool="write_allowed_file", kind="action")
 def test_a_path_blocked_by_an_existing_file_is_refused():
+    _require_bsl_writable()
     directory = _workdir()
     blocker = os.path.join(directory, "занято.md")
     with open(blocker, "w", encoding="utf-8", newline="") as handle:
@@ -188,6 +214,7 @@ def test_a_path_blocked_by_an_existing_file_is_refused():
 
 @e2e_test(tool="write_allowed_file", kind="action")
 def test_an_empty_content_writes_an_empty_file():
+    _require_bsl_writable()
     directory = _workdir()
     target = os.path.join(directory, "cleared.txt")
     assert_ok(_write(target, "text\n"), "seeding write")

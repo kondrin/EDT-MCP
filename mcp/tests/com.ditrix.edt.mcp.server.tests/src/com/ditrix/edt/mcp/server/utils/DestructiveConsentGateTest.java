@@ -311,6 +311,8 @@ public class DestructiveConsentGateTest
                 "merge_rules", "ask_workmate", "manage_profiling_results", "manage_tech_log", //$NON-NLS-1$ //$NON-NLS-2$
                 // The root-file deleter: one file, no undo and no revision on this server.
                 "delete_allowed_file",
+                // The root-folder deleter: a tree below a root, previewed by count.
+                "delete_allowed_folder",
                 "write_module_source"), //$NON-NLS-1$
             DestructiveConsentGate.GATED_TOOLS);
     }

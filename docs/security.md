@@ -49,7 +49,9 @@ load or uninstall an extension**, `standalone_server` **only to stop or restart 
 `manage_tech_log` **to start or stop a capture and to export**, `manage_profiling_results` **to
 export and import**, and `write_module_source` **only for `deleteModule`, which removes an empty
 module** — no other edit of BSL is gated. `delete_allowed_file` **always asks**: it removes one file
-under an Allowed root, whose content has no undo and no revision on this server.
+under an Allowed root, whose content has no undo and no revision on this server. `delete_allowed_folder`
+**always asks** too, and its preview counts the files, folders and bytes that would go; a root itself
+and a folder holding an EDT project are refused before any question is asked.
 
 Configure it in **Window → Preferences → MCP Server**:
 

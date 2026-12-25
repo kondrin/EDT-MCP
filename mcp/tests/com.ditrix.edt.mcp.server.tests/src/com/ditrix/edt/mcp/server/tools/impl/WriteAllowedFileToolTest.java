@@ -29,6 +29,11 @@ public class WriteAllowedFileToolTest
     @ClassRule
     public static final AllowedRootsFixture ROOTS = new AllowedRootsFixture();
 
+    /** The user's own list: a fresh stand writes nothing until the field is filled. */
+    @ClassRule
+    public static final org.junit.rules.ExternalResource WRITABLE =
+        new com.ditrix.edt.mcp.server.utils.WritableExtensionsFixture("bsl, md, txt");
+
     private final WriteAllowedFileTool tool = new WriteAllowedFileTool();
     private Path folder;
 

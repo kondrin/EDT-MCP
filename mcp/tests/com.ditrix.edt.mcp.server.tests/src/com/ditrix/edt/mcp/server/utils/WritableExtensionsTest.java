@@ -46,11 +46,19 @@ public class WritableExtensionsTest
     }
 
     @Test
-    public void theDefaultSettingIsTheListTheServerHasAlwaysAccepted()
+    public void theShippedDefaultLetsNothingBeWritten()
     {
         Config config = WritableExtensions.parse(ToolPreferences.DEFAULT_WRITABLE_EXTENSIONS);
         assertEquals(List.of(), config.problems());
-        assertTrue(config.usable());
+        assertFalse("an unconfigured stand writes nothing", config.usable());
+        assertTrue(WritableExtensions.refusalFor("Модуль.bsl", config).contains("is empty"));
+    }
+
+    @Test
+    public void theFieldTheUserTypesBecomesTheWorkingList()
+    {
+        Config config = WritableExtensions.parse("bsl, md, txt, properties, json, xml, ini, csv");
+        assertEquals(List.of(), config.problems());
         assertEquals(List.of("bsl", "csv", "ini", "json", "md", "properties", "txt", "xml"),
             WritableExtensions.sorted(config));
     }
