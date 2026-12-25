@@ -14,15 +14,24 @@ final class ToolMigrationTestSupport
     {
     }
 
-    /** Exact v31 and v32 additions, independent of the production maps. */
+    /** Exact v31-v35 additions, independent of the production maps. */
     static Set<String> withReadOnlyUpdates(String presetId, Set<String> prior)
     {
         Set<String> expected = new java.util.HashSet<>(prior);
         if ("analysis-only".equals(presetId) || "code-review".equals(presetId)) {
             expected.add("semantic_index");
             expected.add("move_methods");
+            // v33-v35: the root-file writer, the folder writer and both deleters stay out of read-only.
+            expected.add("write_allowed_file");
+            expected.add("create_allowed_folder");
+            expected.add("delete_allowed_file");
+            expected.add("delete_allowed_folder");
         }
-        if ("analysis-only".equals(presetId)) { expected.add("semantic_search"); }
+        if ("analysis-only".equals(presetId)) {
+            expected.add("semantic_search");
+            expected.add("list_allowed_root");
+            expected.add("read_allowed_file");
+        }
         return expected;
     }
 

@@ -60,6 +60,8 @@ public final class ToolAnnotationClassifier
         "delete_project", //$NON-NLS-1$
         // One file under an Allowed root, gone with no undo and no revision here.
         "delete_allowed_file",
+        // A folder under an Allowed root, with everything below it.
+        "delete_allowed_folder",
         "delete_launch_config", //$NON-NLS-1$
         "delete_infobase", //$NON-NLS-1$
         "cancel_job", //$NON-NLS-1$

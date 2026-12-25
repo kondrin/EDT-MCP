@@ -20,11 +20,12 @@ public final class ToolPreferences
 
     /**
      * The file types {@code write_allowed_file} may create, read through {@link WritableExtensions}.
-     * The default is the list this server has always accepted; clearing the field is a real switch:
-     * with it empty nothing can be written, which is the safe direction for a file channel.
+     * Empty by default on purpose: a folder opened to MCP writes nothing until the user names the
+     * types they expect there, which is one more deliberate step between "the agent can leave files"
+     * and "the agent can leave a particular kind of file". Clearing it later is a working kill switch.
      */
     public static final String PREF_WRITABLE_EXTENSIONS = "mcpWritableExtensions"; //$NON-NLS-1$
-    public static final String DEFAULT_WRITABLE_EXTENSIONS = "bsl, md, txt, properties, json, xml, ini, csv"; //$NON-NLS-1$
+    public static final String DEFAULT_WRITABLE_EXTENSIONS = ""; //$NON-NLS-1$
 
     /** Explicit opt-in for MCP calls that open editors in the EDT workbench. */
     public static final String PREF_ALLOW_UI_NAVIGATION = "mcpAllowUiNavigation";

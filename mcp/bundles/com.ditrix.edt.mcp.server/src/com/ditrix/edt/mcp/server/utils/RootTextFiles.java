@@ -397,6 +397,198 @@ public final class RootTextFiles
         return bytes;
     }
 
+    /** Entries one folder deletion may remove; beyond this the call is refused rather than grinding. */
+    public static final int MAX_DELETE_ENTRIES = 5000;
+
+    /**
+     * What a folder holds, counted for the preview and re-counted for the refusal. A link is counted
+     * as the entry it is, never as what it points at: the walk does not follow links.
+     *
+     * @param files how many files are below the folder
+     * @param folders how many folders are below it, not counting itself
+     * @param bytes the total size of those files
+     * @param capped whether the count stopped at {@link #MAX_DELETE_ENTRIES}
+     */
+    public record FolderContent(int files, int folders, long bytes, boolean capped)
+    {
+        /** @return whether there is anything below the folder at all */
+        public boolean isEmpty()
+        {
+            return files == 0 && folders == 0;
+        }
+
+        /** The one-line description both the preview and the refusal use. */
+        public String describe()
+        {
+            return files + " file(s), " + folders + " folder(s), " + bytes + " byte(s)"
+                + (capped ? " (counted up to " + MAX_DELETE_ENTRIES + " entries)" : "");
+        }
+    }
+
+    /**
+     * Counts what is below a folder, for the consent preview and for the "not empty" refusal.
+     *
+     * @param location a folder location already resolved through {@link AllowedRoots}
+     * @return the count
+     * @throws IOException the folder could not be read
+     */
+    public static FolderContent inspectFolder(AllowedRoots.Location location) throws IOException
+    {
+        Path folder = location.path();
+        int files = 0;
+        int folders = 0;
+        long bytes = 0L;
+        boolean capped = false;
+        try (var walk = Files.walk(folder))
+        {
+            for (var paths = walk.filter(path -> !path.equals(folder)).iterator(); paths.hasNext();)
+            {
+                if (files + folders >= MAX_DELETE_ENTRIES)
+                {
+                    capped = true;
+                    break;
+                }
+                Path path = paths.next();
+                if (Files.isDirectory(path, java.nio.file.LinkOption.NOFOLLOW_LINKS))
+                {
+                    folders++;
+                }
+                else
+                {
+                    files++;
+                    bytes += sizeOf(path);
+                }
+            }
+        }
+        return new FolderContent(files, folders, bytes, capped);
+    }
+
+    /** The size of an entry as stored, zero for a link (whose target is not this root's business). */
+    private static long sizeOf(Path path)
+    {
+        try
+        {
+            if (Files.isSymbolicLink(path))
+            {
+                return 0L;
+            }
+            return Files.size(path);
+        }
+        catch (IOException e)
+        {
+            return 0L; // a vanished entry counts as nothing; the delete will report what it met
+        }
+    }
+
+    /**
+     * What a folder deletion WOULD remove, after every refusal has passed: the consent dialog is
+     * built from this, so a human never sees a preview of a call that was going to be refused.
+     *
+     * @param location a folder location already resolved through {@link AllowedRoots}
+     * @param recursive whether the caller agreed to remove a non-empty folder
+     * @return the content that would go
+     * @throws IOException the folder could not be read
+     */
+    public static FolderContent folderPreview(AllowedRoots.Location location, boolean recursive)
+        throws IOException
+    {
+        String refusal = folderRefusal(location, recursive);
+        if (refusal != null)
+        {
+            throw Refusals.argument(refusal);
+        }
+        return inspectFolder(location);
+    }
+
+    /**
+     * Removes a folder below a root: itself, and below it what the caller agreed to in the preview.
+     * The root is never a target, and a folder that is or holds an EDT project is refused, because
+     * that is a workspace object and has its own tool with its own checks.
+     *
+     * @param location a folder location already resolved through {@link AllowedRoots}
+     * @param recursive remove a non-empty folder and what is below it
+     * @return what was removed
+     * @throws IOException the folder could not be removed
+     */
+    public static FolderContent deleteFolder(AllowedRoots.Location location, boolean recursive)
+        throws IOException
+    {
+        String refusal = folderRefusal(location, recursive);
+        if (refusal != null)
+        {
+            throw Refusals.argument(refusal);
+        }
+        Path folder = location.path();
+        List<Path> entries = new ArrayList<>();
+        try (var walk = Files.walk(folder))
+        {
+            walk.sorted(java.util.Comparator.reverseOrder()).forEach(entries::add);
+        }
+        FolderContent content = inspectFolder(location);
+        for (Path path : entries)
+        {
+            Files.deleteIfExists(path);
+        }
+        return content;
+    }
+
+    /**
+     * Why this folder deletion is refused before anything is counted or removed, or {@code null}
+     * when it may proceed.
+     */
+    static String folderRefusal(AllowedRoots.Location location, boolean recursive) throws IOException
+    {
+        if (location.relative().isEmpty())
+        {
+            return "That is an Allowed root itself. Only folders created INSIDE a root can be"
+                + " deleted; the root is the user's decision about what MCP may reach, and this tool"
+                + " does not undo it. Nothing was deleted.";
+        }
+        Path folder = location.path();
+        if (Files.isSymbolicLink(folder))
+        {
+            return location.display() + " is a link, not a folder of this root; deleting it would"
+                + " remove the link and leave whatever it points at. Nothing was deleted.";
+        }
+        if (!Files.isDirectory(folder))
+        {
+            return "There is no folder at " + location.display() + ". To remove one file, use"
+                + " delete_allowed_file; nothing was deleted.";
+        }
+        if (!AllowedRoots.contains(folder))
+        {
+            return "The location of " + location.display() + " can no longer be verified inside its"
+                + " root; nothing was deleted.";
+        }
+        if (holdsProject(folder))
+        {
+            return location.display() + " is an EDT project (it holds its project descriptor). Use"
+                + " delete_project for a project: it knows about the workspace, the git binding and"
+                + " the infobase, and this tool does not. Nothing was deleted.";
+        }
+        FolderContent content = inspectFolder(location);
+        if (!content.isEmpty() && !recursive)
+        {
+            return location.display() + " is not empty (" + content.describe() + "). Pass"
+                + " recursive=true to remove it with everything below, after the preview of exactly"
+                + " that; nothing was deleted.";
+        }
+        if (content.capped() && recursive)
+        {
+            return location.display() + " holds at least " + MAX_DELETE_ENTRIES
+                + " entries, over the limit of one call; remove it outside MCP. Nothing was deleted.";
+        }
+        return null;
+    }
+
+    /** Whether a folder is an EDT project root, by the descriptors EDT itself writes. */
+    static boolean holdsProject(Path folder)
+    {
+        return Files.exists(folder.resolve(".project"))
+            || Files.exists(folder.resolve("DT-INF").resolve("PROJECT.PMF"))
+            || Files.exists(folder.resolve("DT-INF").resolve("EXTENSION.MD0"));
+    }
+
     // ==================== writing ====================
 
     /**

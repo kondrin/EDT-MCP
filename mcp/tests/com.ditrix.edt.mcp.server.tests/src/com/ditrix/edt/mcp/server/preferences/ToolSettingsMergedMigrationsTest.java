@@ -24,7 +24,7 @@ public class ToolSettingsMergedMigrationsTest
             PreferenceStore store = stored(23, preset, Set.of("get_profiling_results", "owner_disabled"));
             ToolSettingsService.ensureMigratedForTest(store);
             assertEquals(ToolMigrationTestSupport.withReadOnlyUpdates(preset, Set.of("get_profiling_results", "manage_profiling_results", "manage_tech_log", "template_content", "import_existing_project", "set_extension_base_project", "clone_metadata_set", "set_extension_object_mapping", "apply_metadata_changes", "owner_disabled")), disabled(store));
-            assertEquals(32, store.getInt(PreferenceConstants.PREF_TOOL_PREFS_MIGRATION));
+            assertEquals(PreferenceConstants.TOOL_PREFS_MIGRATION_VERSION, store.getInt(PreferenceConstants.PREF_TOOL_PREFS_MIGRATION));
             // An owner opting in after migration keeps that choice on subsequent starts.
             store.setValue(PreferenceConstants.PREF_DISABLED_TOOLS, "get_profiling_results,owner_disabled");
             ToolSettingsService.ensureMigratedForTest(store);
@@ -53,7 +53,7 @@ public class ToolSettingsMergedMigrationsTest
             }
             assertEquals(preset, ToolMigrationTestSupport.withReadOnlyUpdates(preset, expected), disabled(store));
             assertEquals(preset, store.getString(PreferenceConstants.PREF_TOOL_PRESET_ID));
-            assertEquals(32, store.getInt(PreferenceConstants.PREF_TOOL_PREFS_MIGRATION));
+            assertEquals(PreferenceConstants.TOOL_PREFS_MIGRATION_VERSION, store.getInt(PreferenceConstants.PREF_TOOL_PREFS_MIGRATION));
         }
     }
 
@@ -69,7 +69,7 @@ public class ToolSettingsMergedMigrationsTest
                 : Set.of("owner_disabled", "obsolete_owner_tool", "project_checks", "infobase_extensions", "clone_metadata_object", "sort_metadata", "edt_dialog", "standalone_server", "manage_profiling_results", "manage_tech_log", "template_content", "import_existing_project", "set_extension_base_project", "clone_metadata_set", "set_extension_object_mapping", "apply_metadata_changes");
             assertEquals(preset, ToolMigrationTestSupport.withReadOnlyUpdates(preset, expected), disabled(store));
             assertEquals(preset, store.getString(PreferenceConstants.PREF_TOOL_PRESET_ID));
-            assertEquals(32, store.getInt(PreferenceConstants.PREF_TOOL_PREFS_MIGRATION));
+            assertEquals(PreferenceConstants.TOOL_PREFS_MIGRATION_VERSION, store.getInt(PreferenceConstants.PREF_TOOL_PREFS_MIGRATION));
         }
     }
 
@@ -84,14 +84,14 @@ public class ToolSettingsMergedMigrationsTest
                 ? Set.of("owner_disabled", "business_process_route_map", "project_checks", "infobase_extensions", "clone_metadata_object", "sort_metadata", "open_editor", "edt_dialog", "standalone_server", "manage_profiling_results", "manage_tech_log", "template_content", "import_existing_project", "set_extension_base_project", "clone_metadata_set", "set_extension_object_mapping", "apply_metadata_changes")
                 : Set.of("owner_disabled", "business_process_route_map", "project_checks", "infobase_extensions", "clone_metadata_object", "sort_metadata", "edt_dialog", "standalone_server", "manage_profiling_results", "manage_tech_log", "template_content", "import_existing_project", "set_extension_base_project", "clone_metadata_set", "set_extension_object_mapping", "apply_metadata_changes");
             assertEquals(ToolMigrationTestSupport.withReadOnlyUpdates(preset, expected), disabled(store));
-            assertEquals(32, store.getInt(PreferenceConstants.PREF_TOOL_PREFS_MIGRATION));
+            assertEquals(PreferenceConstants.TOOL_PREFS_MIGRATION_VERSION, store.getInt(PreferenceConstants.PREF_TOOL_PREFS_MIGRATION));
         }
     }
 
     @Test
     public void bothRegistriesKeepSeparateLiteralVersion16Through31Obligations()
     {
-        assertEquals(32, PreferenceConstants.TOOL_PREFS_MIGRATION_VERSION);
+        assertEquals(35, PreferenceConstants.TOOL_PREFS_MIGRATION_VERSION);
         for (var additions : List.of(ToolSettingsService.ANALYSIS_ONLY_MIGRATION_ADDITIONS_BY_VERSION,
             ToolSettingsService.CODE_REVIEW_MIGRATION_ADDITIONS_BY_VERSION))
         {
@@ -111,6 +111,8 @@ public class ToolSettingsMergedMigrationsTest
             assertEquals(Set.of("clone_metadata_set"), additions.get(29));
             assertEquals(Set.of("apply_metadata_changes"), additions.get(30));
             assertEquals(Set.of("move_methods"), additions.get(32));
+            assertEquals(Set.of("create_allowed_folder", "delete_allowed_file"), additions.get(34));
+            assertEquals(Set.of("delete_allowed_folder"), additions.get(35));
         }
         assertEquals(Set.of("open_editor"),
             ToolSettingsService.ANALYSIS_ONLY_MIGRATION_ADDITIONS_BY_VERSION.get(19));
@@ -119,6 +121,10 @@ public class ToolSettingsMergedMigrationsTest
             ToolSettingsService.ANALYSIS_ONLY_MIGRATION_ADDITIONS_BY_VERSION.get(31));
         assertEquals(Set.of("semantic_index"),
             ToolSettingsService.CODE_REVIEW_MIGRATION_ADDITIONS_BY_VERSION.get(31));
+        assertEquals(Set.of("list_allowed_root", "read_allowed_file", "write_allowed_file"),
+            ToolSettingsService.ANALYSIS_ONLY_MIGRATION_ADDITIONS_BY_VERSION.get(33));
+        assertEquals(Set.of("write_allowed_file"),
+            ToolSettingsService.CODE_REVIEW_MIGRATION_ADDITIONS_BY_VERSION.get(33));
     }
 
     @Test
@@ -135,11 +141,11 @@ public class ToolSettingsMergedMigrationsTest
             }
         });
         ToolSettingsService.ensureMigratedForTest(store);
-        assertEquals(List.of(Set.of("owner_disabled", "business_process_route_map", "project_checks", "infobase_extensions", "clone_metadata_object", "sort_metadata", "open_editor", "edt_dialog", "standalone_server", "manage_profiling_results", "manage_tech_log", "template_content", "import_existing_project", "set_extension_base_project", "clone_metadata_set", "set_extension_object_mapping", "apply_metadata_changes", "move_methods", "semantic_index", "semantic_search")),
+        assertEquals(List.of(Set.of("owner_disabled", "business_process_route_map", "project_checks", "infobase_extensions", "clone_metadata_object", "sort_metadata", "open_editor", "edt_dialog", "standalone_server", "manage_profiling_results", "manage_tech_log", "template_content", "import_existing_project", "set_extension_base_project", "clone_metadata_set", "set_extension_object_mapping", "apply_metadata_changes", "move_methods", "semantic_index", "semantic_search", "list_allowed_root", "read_allowed_file", "write_allowed_file", "create_allowed_folder", "delete_allowed_file", "delete_allowed_folder")),
             published);
         assertEquals(List.of(PreferenceConstants.PREF_DISABLED_TOOLS,
             PreferenceConstants.PREF_TOOL_PREFS_MIGRATION), writes);
-        assertEquals(32, store.getInt(PreferenceConstants.PREF_TOOL_PREFS_MIGRATION));
+        assertEquals(PreferenceConstants.TOOL_PREFS_MIGRATION_VERSION, store.getInt(PreferenceConstants.PREF_TOOL_PREFS_MIGRATION));
         writes.clear();
         ToolSettingsService.ensureMigratedForTest(store);
         assertTrue("the combined migration is one-shot", writes.isEmpty());
@@ -149,14 +155,14 @@ public class ToolSettingsMergedMigrationsTest
     public void anAlreadyCompleteDisabledSetNeedsOnlyTheVersionStamp()
     {
         PreferenceStore store = stored(15, "analysis-only",
-            Set.of("owner_disabled", "business_process_route_map", "project_checks", "infobase_extensions", "clone_metadata_object", "sort_metadata", "open_editor", "edt_dialog", "standalone_server", "manage_profiling_results", "manage_tech_log", "template_content", "import_existing_project", "set_extension_base_project", "clone_metadata_set", "set_extension_object_mapping", "apply_metadata_changes", "move_methods", "semantic_index", "semantic_search"));
+            Set.of("owner_disabled", "business_process_route_map", "project_checks", "infobase_extensions", "clone_metadata_object", "sort_metadata", "open_editor", "edt_dialog", "standalone_server", "manage_profiling_results", "manage_tech_log", "template_content", "import_existing_project", "set_extension_base_project", "clone_metadata_set", "set_extension_object_mapping", "apply_metadata_changes", "move_methods", "semantic_index", "semantic_search", "list_allowed_root", "read_allowed_file", "write_allowed_file", "create_allowed_folder", "delete_allowed_file", "delete_allowed_folder"));
         String before = store.getString(PreferenceConstants.PREF_DISABLED_TOOLS);
         List<String> writes = new ArrayList<>();
         store.addPropertyChangeListener(event -> writes.add(event.getProperty()));
         ToolSettingsService.ensureMigratedForTest(store);
         assertEquals(before, store.getString(PreferenceConstants.PREF_DISABLED_TOOLS));
         assertEquals(List.of(PreferenceConstants.PREF_TOOL_PREFS_MIGRATION), writes);
-        assertEquals(32, store.getInt(PreferenceConstants.PREF_TOOL_PREFS_MIGRATION));
+        assertEquals(PreferenceConstants.TOOL_PREFS_MIGRATION_VERSION, store.getInt(PreferenceConstants.PREF_TOOL_PREFS_MIGRATION));
     }
 
     @Test
@@ -170,7 +176,7 @@ public class ToolSettingsMergedMigrationsTest
             ToolSettingsService.ensureMigratedForTest(store);
             assertEquals(ToolMigrationTestSupport.withReadOnlyUpdates(preset, Set.of("owner_disabled", "obsolete_owner_tool", "clone_metadata_object", "sort_metadata", "edt_dialog", "standalone_server", "manage_profiling_results", "manage_tech_log", "template_content", "import_existing_project", "set_extension_base_project", "clone_metadata_set", "set_extension_object_mapping", "apply_metadata_changes")), disabled(store));
             assertEquals(preset, store.getString(PreferenceConstants.PREF_TOOL_PRESET_ID));
-            assertEquals(32, store.getInt(PreferenceConstants.PREF_TOOL_PREFS_MIGRATION));
+            assertEquals(PreferenceConstants.TOOL_PREFS_MIGRATION_VERSION, store.getInt(PreferenceConstants.PREF_TOOL_PREFS_MIGRATION));
             assertEquals(List.of(PreferenceConstants.PREF_DISABLED_TOOLS,
                 PreferenceConstants.PREF_TOOL_PREFS_MIGRATION), writes);
             writes.clear();
@@ -196,13 +202,17 @@ public class ToolSettingsMergedMigrationsTest
             });
             ToolSettingsService.ensureMigratedForTest(store);
             assertEquals(ToolMigrationTestSupport.withReadOnlyUpdates(preset, Set.of("owner_disabled", "obsolete_owner_tool", "sort_metadata", "edt_dialog", "standalone_server", "manage_profiling_results", "manage_tech_log", "template_content", "import_existing_project", "set_extension_base_project", "clone_metadata_set", "set_extension_object_mapping", "apply_metadata_changes")), disabled(store));
-            assertEquals("apply_metadata_changes,clone_metadata_set,edt_dialog,import_existing_project,manage_profiling_results,manage_tech_log,move_methods,obsolete_owner_tool,owner_disabled,semantic_index,"
+            assertEquals("apply_metadata_changes,clone_metadata_set,create_allowed_folder,delete_allowed_file,delete_allowed_folder,edt_dialog,import_existing_project,"
+                + (preset.equals("analysis-only") ? "list_allowed_root," : "")
+                + "manage_profiling_results,manage_tech_log,move_methods,obsolete_owner_tool,owner_disabled,"
+                + (preset.equals("analysis-only") ? "read_allowed_file," : "")
+                + "semantic_index,"
                 + (preset.equals("analysis-only") ? "semantic_search," : "")
-                + "set_extension_base_project,set_extension_object_mapping,sort_metadata,standalone_server,template_content",
+                + "set_extension_base_project,set_extension_object_mapping,sort_metadata,standalone_server,template_content,write_allowed_file",
                 store.getString(PreferenceConstants.PREF_DISABLED_TOOLS));
             assertEquals(List.of(ToolMigrationTestSupport.withReadOnlyUpdates(preset, Set.of("owner_disabled", "obsolete_owner_tool", "sort_metadata", "edt_dialog", "standalone_server", "manage_profiling_results", "manage_tech_log", "template_content", "import_existing_project", "set_extension_base_project", "clone_metadata_set", "set_extension_object_mapping", "apply_metadata_changes"))), published);
             assertEquals(preset, store.getString(PreferenceConstants.PREF_TOOL_PRESET_ID));
-            assertEquals(32, store.getInt(PreferenceConstants.PREF_TOOL_PREFS_MIGRATION));
+            assertEquals(PreferenceConstants.TOOL_PREFS_MIGRATION_VERSION, store.getInt(PreferenceConstants.PREF_TOOL_PREFS_MIGRATION));
             assertEquals(List.of(PreferenceConstants.PREF_DISABLED_TOOLS,
                 PreferenceConstants.PREF_TOOL_PREFS_MIGRATION), writes);
             writes.clear();
@@ -221,7 +231,7 @@ public class ToolSettingsMergedMigrationsTest
             store.addPropertyChangeListener(event -> writes.add(event.getProperty()));
             ToolSettingsService.ensureMigratedForTest(store);
             assertEquals(ToolMigrationTestSupport.withReadOnlyUpdates(preset, Set.of("owner_disabled", "obsolete_owner_tool", "edt_dialog", "standalone_server", "manage_profiling_results", "manage_tech_log", "template_content", "import_existing_project", "set_extension_base_project", "clone_metadata_set", "set_extension_object_mapping", "apply_metadata_changes")), disabled(store));
-            assertEquals(32, store.getInt(PreferenceConstants.PREF_TOOL_PREFS_MIGRATION));
+            assertEquals(PreferenceConstants.TOOL_PREFS_MIGRATION_VERSION, store.getInt(PreferenceConstants.PREF_TOOL_PREFS_MIGRATION));
             assertEquals(List.of(PreferenceConstants.PREF_DISABLED_TOOLS,
                 PreferenceConstants.PREF_TOOL_PREFS_MIGRATION), writes);
             writes.clear();
@@ -240,7 +250,7 @@ public class ToolSettingsMergedMigrationsTest
             store.addPropertyChangeListener(event -> writes.add(event.getProperty()));
             ToolSettingsService.ensureMigratedForTest(store);
             assertEquals(ToolMigrationTestSupport.withReadOnlyUpdates(preset, Set.of("owner_disabled", "obsolete_owner_tool", "standalone_server", "manage_profiling_results", "manage_tech_log", "template_content", "import_existing_project", "set_extension_base_project", "clone_metadata_set", "set_extension_object_mapping", "apply_metadata_changes")), disabled(store));
-            assertEquals(32, store.getInt(PreferenceConstants.PREF_TOOL_PREFS_MIGRATION));
+            assertEquals(PreferenceConstants.TOOL_PREFS_MIGRATION_VERSION, store.getInt(PreferenceConstants.PREF_TOOL_PREFS_MIGRATION));
             assertEquals(List.of(PreferenceConstants.PREF_DISABLED_TOOLS,
                 PreferenceConstants.PREF_TOOL_PREFS_MIGRATION), writes);
             writes.clear();
@@ -256,7 +266,7 @@ public class ToolSettingsMergedMigrationsTest
             PreferenceStore store = stored(30, preset, Set.of("owner_disabled"));
             ToolSettingsService.ensureMigratedForTest(store);
             assertEquals(ToolMigrationTestSupport.withReadOnlyUpdates(preset, Set.of("owner_disabled")), disabled(store));
-            assertEquals(32, store.getInt(PreferenceConstants.PREF_TOOL_PREFS_MIGRATION));
+            assertEquals(PreferenceConstants.TOOL_PREFS_MIGRATION_VERSION, store.getInt(PreferenceConstants.PREF_TOOL_PREFS_MIGRATION));
         }
     }
 
@@ -267,18 +277,28 @@ public class ToolSettingsMergedMigrationsTest
         {
             PreferenceStore store = stored(31, preset, Set.of("owner_disabled"));
             ToolSettingsService.ensureMigratedForTest(store);
-            assertEquals(preset, Set.of("analysis-only", "code-review").contains(preset)
-                ? Set.of("owner_disabled", "move_methods") : Set.of("owner_disabled"), disabled(store));
-            assertEquals(32, store.getInt(PreferenceConstants.PREF_TOOL_PREFS_MIGRATION));
+            Set<String> expected = new HashSet<>(Set.of("owner_disabled"));
+            if ("analysis-only".equals(preset) || "code-review".equals(preset))
+            {
+                // v31 is stored, so the semantic step is behind it; v32-v35 still run.
+                expected.addAll(Set.of("move_methods", "write_allowed_file", "create_allowed_folder",
+                    "delete_allowed_file", "delete_allowed_folder"));
+            }
+            if ("analysis-only".equals(preset))
+            {
+                expected.addAll(Set.of("list_allowed_root", "read_allowed_file"));
+            }
+            assertEquals(preset, expected, disabled(store));
+            assertEquals(PreferenceConstants.TOOL_PREFS_MIGRATION_VERSION, store.getInt(PreferenceConstants.PREF_TOOL_PREFS_MIGRATION));
         }
     }
 
     @Test
-    public void version32RetainsOwnerOptInsWithoutWritingAgain()
+    public void currentVersionRetainsOwnerOptInsWithoutWritingAgain()
     {
         for (String preset : List.of("analysis-only", "code-review"))
         {
-            PreferenceStore store = stored(32, preset, Set.of("owner_disabled"));
+            PreferenceStore store = stored(PreferenceConstants.TOOL_PREFS_MIGRATION_VERSION, preset, Set.of("owner_disabled"));
             List<String> writes = new ArrayList<>();
             store.addPropertyChangeListener(event -> writes.add(event.getProperty()));
             ToolSettingsService.ensureMigratedForTest(store);
@@ -346,7 +366,7 @@ public class ToolSettingsMergedMigrationsTest
             writes.clear();
             ToolSettingsService.ensureMigratedForTest(store);
             assertTrue(writes.isEmpty());
-            assertEquals(32, store.getInt(PreferenceConstants.PREF_TOOL_PREFS_MIGRATION));
+            assertEquals(PreferenceConstants.TOOL_PREFS_MIGRATION_VERSION, store.getInt(PreferenceConstants.PREF_TOOL_PREFS_MIGRATION));
         }
         for (String preset : List.of("development", "all-tools", "custom", "future-preset", ""))
         {
@@ -364,7 +384,7 @@ public class ToolSettingsMergedMigrationsTest
             PreferenceStore store = stored(26, preset, Set.of("owner_disabled"));
             ToolSettingsService.ensureMigratedForTest(store);
             assertEquals(preset, ToolMigrationTestSupport.withReadOnlyUpdates(preset, Set.of("owner_disabled", "set_extension_base_project", "clone_metadata_set", "set_extension_object_mapping", "apply_metadata_changes")), disabled(store));
-            assertEquals(32, store.getInt(PreferenceConstants.PREF_TOOL_PREFS_MIGRATION));
+            assertEquals(PreferenceConstants.TOOL_PREFS_MIGRATION_VERSION, store.getInt(PreferenceConstants.PREF_TOOL_PREFS_MIGRATION));
         }
         for (String preset : List.of("development", "all-tools", "custom", "future-preset", ""))
         {
@@ -382,7 +402,7 @@ public class ToolSettingsMergedMigrationsTest
             PreferenceStore store = stored(25, preset, Set.of("owner_disabled"));
             ToolSettingsService.ensureMigratedForTest(store);
             assertEquals(preset, ToolMigrationTestSupport.withReadOnlyUpdates(preset, Set.of("owner_disabled", "import_existing_project", "set_extension_base_project", "clone_metadata_set", "set_extension_object_mapping", "apply_metadata_changes")), disabled(store));
-            assertEquals(32, store.getInt(PreferenceConstants.PREF_TOOL_PREFS_MIGRATION));
+            assertEquals(PreferenceConstants.TOOL_PREFS_MIGRATION_VERSION, store.getInt(PreferenceConstants.PREF_TOOL_PREFS_MIGRATION));
         }
         for (String preset : List.of("development", "all-tools", "custom", "future-preset", ""))
         {
@@ -406,7 +426,7 @@ public class ToolSettingsMergedMigrationsTest
                 : Set.of("owner_disabled", "obsolete_owner_tool", "clone_metadata_object", "sort_metadata", "edt_dialog", "standalone_server", "manage_profiling_results", "manage_tech_log", "template_content", "import_existing_project", "set_extension_base_project", "clone_metadata_set", "set_extension_object_mapping", "apply_metadata_changes");
             assertEquals(preset, ToolMigrationTestSupport.withReadOnlyUpdates(preset, expected), disabled(store));
             assertEquals(preset, store.getString(PreferenceConstants.PREF_TOOL_PRESET_ID));
-            assertEquals(32, store.getInt(PreferenceConstants.PREF_TOOL_PREFS_MIGRATION));
+            assertEquals(PreferenceConstants.TOOL_PREFS_MIGRATION_VERSION, store.getInt(PreferenceConstants.PREF_TOOL_PREFS_MIGRATION));
             assertEquals(List.of(PreferenceConstants.PREF_DISABLED_TOOLS,
                 PreferenceConstants.PREF_TOOL_PREFS_MIGRATION), writes);
             writes.clear();
@@ -424,7 +444,7 @@ public class ToolSettingsMergedMigrationsTest
             ToolSettingsService.ensureMigratedForTest(store);
             assertEquals(preset, ToolMigrationTestSupport.withReadOnlyUpdates(preset, Set.of("owner_disabled", "open_editor", "infobase_extensions", "clone_metadata_object", "sort_metadata", "edt_dialog", "standalone_server", "manage_profiling_results", "manage_tech_log", "template_content", "import_existing_project", "set_extension_base_project", "clone_metadata_set", "set_extension_object_mapping", "apply_metadata_changes")), disabled(store));
             assertEquals(preset, store.getString(PreferenceConstants.PREF_TOOL_PRESET_ID));
-            assertEquals(32, store.getInt(PreferenceConstants.PREF_TOOL_PREFS_MIGRATION));
+            assertEquals(PreferenceConstants.TOOL_PREFS_MIGRATION_VERSION, store.getInt(PreferenceConstants.PREF_TOOL_PREFS_MIGRATION));
         }
     }
 
@@ -440,7 +460,7 @@ public class ToolSettingsMergedMigrationsTest
                 assertEquals(preset, Set.of("owner_disabled"), disabled(store));
                 assertEquals(!preset.isEmpty(), store.contains(PreferenceConstants.PREF_TOOL_PRESET_ID));
                 assertEquals(preset, store.getString(PreferenceConstants.PREF_TOOL_PRESET_ID));
-                assertEquals(32, store.getInt(PreferenceConstants.PREF_TOOL_PREFS_MIGRATION));
+                assertEquals(PreferenceConstants.TOOL_PREFS_MIGRATION_VERSION, store.getInt(PreferenceConstants.PREF_TOOL_PREFS_MIGRATION));
             }
         }
     }
