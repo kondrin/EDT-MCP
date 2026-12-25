@@ -4,6 +4,8 @@ package com.ditrix.edt.mcp.server.utils;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 import java.nio.charset.StandardCharsets;
@@ -50,15 +52,21 @@ public class RootTextFilesTest
     }
 
     @Test
-    public void onlyTheKnownTextSuffixesAreWritable()
+    public void theFileTypesAreDecidedByTheSettingNotByThisClass()
     {
-        for (String name : List.of("Модуль.bsl", "plan.md", "x.TXT", "a.bsl"))
+        // The type rule has one owner, WritableExtensions; this class only asks it. Asserting the
+        // split here keeps a future edit from growing a second list inside the IO layer.
+        WritableExtensions.environment = key -> "md";
+        try
         {
-            assertTrue(name, RootTextFiles.isWritableName(name));
+            assertNull(WritableExtensions.refusal("план.md"));
+            assertNotNull(WritableExtensions.refusal("Модуль.bsl"));
+            assertNotNull(WritableExtensions.refusal("без-расширения"));
+            assertNotNull(WritableExtensions.refusal("setup.bat"));
         }
-        for (String name : List.of("run.bat", "run.ps1", "tool.exe", "start.cmd", "noext", "archive.zip"))
+        finally
         {
-            assertFalse(name, RootTextFiles.isWritableName(name));
+            WritableExtensions.environment = System::getenv;
         }
     }
 

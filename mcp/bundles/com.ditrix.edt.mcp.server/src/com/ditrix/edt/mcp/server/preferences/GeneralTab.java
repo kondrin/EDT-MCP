@@ -44,6 +44,7 @@ import com.ditrix.edt.mcp.server.host.Log;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonObject;
 import com.ditrix.edt.mcp.server.utils.AllowedRoots;
+import com.ditrix.edt.mcp.server.utils.WritableExtensions;
 import com.ditrix.edt.mcp.server.utils.ConsentSettingsService;
 import com.ditrix.edt.mcp.server.utils.ToolPreferences;
 import com.ditrix.edt.mcp.server.protocol.McpConstants;
@@ -69,6 +70,7 @@ public class GeneralTab
     private Spinner portSpinner;
     private Button autoStartCheck;
     private Text allowedRootsText;
+    private Text writableExtensionsText;
     private Text checksFolderText;
     private Button allowRemoteCheck;
     private Text authTokenText;
@@ -267,6 +269,13 @@ public class GeneralTab
         allowedRootsText.setMessage(Messages.GeneralTab_AllowedRoots_Hint);
         allowedRootsText.setToolTipText(Messages.GeneralTab_AllowedRoots_Hint);
         allowedRootsText.setLayoutData(new GridData(SWT.FILL, SWT.CENTER, true, false, 2, 1));
+
+        createLabel(Messages.GeneralTab_WritableExtensions);
+        writableExtensionsText = new Text(composite, SWT.BORDER);
+        writableExtensionsText.setText(store.getString(ToolPreferences.PREF_WRITABLE_EXTENSIONS));
+        writableExtensionsText.setMessage(Messages.GeneralTab_WritableExtensions_Hint);
+        writableExtensionsText.setToolTipText(Messages.GeneralTab_WritableExtensions_Hint);
+        writableExtensionsText.setLayoutData(new GridData(SWT.FILL, SWT.CENTER, true, false, 2, 1));
 
         // Checks folder
         createLabel(Messages.GeneralTab_ChecksFolder);
@@ -820,8 +829,26 @@ public class GeneralTab
             : NLS.bind(Messages.GeneralTab_AllowedRoots_Invalid, String.join("; ", problems)); //$NON-NLS-1$
     }
 
-    /** The entries with their names, unnamed ones named as the runtime names them; blank or invalid text as is. */
-    private static String namedRoots(String text)
+    /**
+     * Why the Writable extensions field cannot be saved: a token that is not an extension, or one
+     * naming a file type this server never writes. An EMPTY field is not a mistake - it is the
+     * decision to allow no writes at all - so it saves cleanly.
+     *
+     * @return the problem, or {@code null} when the field is empty or valid
+     */
+    public String writableExtensionsProblem()
+    {
+        String text = writableExtensionsText.getText();
+        if (text.isBlank())
+        {
+            return null;
+        }
+        List<String> problems = WritableExtensions.parse(text).problems();
+        return problems.isEmpty() ? null
+            : NLS.bind(Messages.GeneralTab_WritableExtensions_Invalid, String.join("; ", problems)); //$NON-NLS-1$
+    }
+
+    /** The entries with their names, unnamed ones named as the runtime names them; blank or invalid text as is. */    private static String namedRoots(String text)
     {
         if (text == null || text.isBlank())
         {
@@ -837,6 +864,8 @@ public class GeneralTab
         store.setValue(PreferenceConstants.PREF_PORT, portSpinner.getSelection());
         store.setValue(PreferenceConstants.PREF_AUTO_START, autoStartCheck.getSelection());
         store.setValue(ToolPreferences.PREF_ALLOWED_ROOTS, namedRoots(allowedRootsText.getText()));
+        store.setValue(ToolPreferences.PREF_WRITABLE_EXTENSIONS,
+            writableExtensionsText.getText().strip());
         store.setValue(ToolPreferences.PREF_CHECKS_FOLDER, checksFolderText.getText());
         store.setValue(PreferenceConstants.PREF_PLAIN_TEXT_MODE, plainTextCheck.getSelection());
         store.setValue(ToolPreferences.PREF_ALLOW_UI_NAVIGATION, allowUiNavigationCheck.getSelection());
@@ -890,6 +919,7 @@ public class GeneralTab
         portSpinner.setSelection(PreferenceConstants.DEFAULT_PORT);
         autoStartCheck.setSelection(PreferenceConstants.DEFAULT_AUTO_START);
         allowedRootsText.setText(ToolPreferences.DEFAULT_ALLOWED_ROOTS);
+        writableExtensionsText.setText(ToolPreferences.DEFAULT_WRITABLE_EXTENSIONS);
         checksFolderText.setText(ToolPreferences.DEFAULT_CHECKS_FOLDER);
         plainTextCheck.setSelection(PreferenceConstants.DEFAULT_PLAIN_TEXT_MODE);
         allowUiNavigationCheck.setSelection(ToolPreferences.DEFAULT_ALLOW_UI_NAVIGATION);

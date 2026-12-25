@@ -18,6 +18,14 @@ public final class ToolPreferences
     public static final String PREF_ALLOWED_ROOTS = "mcpAllowedRoots"; //$NON-NLS-1$
     public static final String DEFAULT_ALLOWED_ROOTS = ""; //$NON-NLS-1$
 
+    /**
+     * The file types {@code write_allowed_file} may create, read through {@link WritableExtensions}.
+     * The default is the list this server has always accepted; clearing the field is a real switch:
+     * with it empty nothing can be written, which is the safe direction for a file channel.
+     */
+    public static final String PREF_WRITABLE_EXTENSIONS = "mcpWritableExtensions"; //$NON-NLS-1$
+    public static final String DEFAULT_WRITABLE_EXTENSIONS = "bsl, md, txt, properties, json, xml, ini, csv"; //$NON-NLS-1$
+
     /** Explicit opt-in for MCP calls that open editors in the EDT workbench. */
     public static final String PREF_ALLOW_UI_NAVIGATION = "mcpAllowUiNavigation";
     public static final boolean DEFAULT_ALLOW_UI_NAVIGATION = false;

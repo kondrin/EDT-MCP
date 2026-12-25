@@ -112,15 +112,35 @@ def test_a_replacement_keeps_the_byte_order_mark_the_file_had():
 @e2e_test(tool="write_allowed_file", kind="action")
 def test_an_executable_is_never_written_and_leaves_no_file():
     directory = _workdir()
-    for name in ("setup.bat", "run.ps1", "tool.exe", "start.cmd", "installer"):
+    for name in ("setup.bat", "run.ps1", "tool.exe", "start.cmd", "module.jar", "hook.dll"):
         target = os.path.join(directory, name)
         refused = _write(target, "echo hi\n")
         error = assert_error(refused, "write of " + name)
         assert_contains(error, "nothing was written", "the refusal says nothing happened")
-        assert_contains(error, "bsl", "the refusal lists the accepted types")
+        assert_contains(error, "never writes", "an executable is a floor, not a preference")
         assert not os.path.exists(target), "%s was refused yet something is on disk" % name
         _assert_no_folder_leaked(refused, "refused " + name)
+    # A name without an extension is its own problem, and the answer says which.
+    nameless = os.path.join(directory, "installer")
+    error = assert_error(_write(nameless, "echo hi\n"), "write of a name with no extension")
+    assert_contains(error, "has no extension", "the refusal names the missing extension")
+    assert_contains(error, "Writable extensions", "and points at the setting that decides the rest")
+    assert not os.path.exists(nameless), "a refused nameless write left a file"
     assert_no_diff("refused writes must not touch the project")
+
+
+@e2e_test(tool="write_allowed_file", kind="action")
+def test_an_unlisted_extension_is_refused_with_the_list_that_is_allowed():
+    directory = _workdir()
+    target = os.path.join(directory, "отчёт.xlsx")
+    refused = _write(target, "данные\n")
+    error = assert_error(refused, "a type the user did not list")
+    assert_contains(error, "cannot write", "the refusal says it cannot do this")
+    assert_contains(error, ".xlsx", "it names the extension that was refused")
+    assert_contains(error, "Writable extensions", "it names the setting that owns the decision")
+    assert_not_contains(error, directory, "the refusal prints no folder")
+    assert not os.path.exists(target), "an unlisted type left a file"
+    assert_no_diff("an unlisted write must not touch the project")
 
 
 @e2e_test(tool="write_allowed_file", kind="action")

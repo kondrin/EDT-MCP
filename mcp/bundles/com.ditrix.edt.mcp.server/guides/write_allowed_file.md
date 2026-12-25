@@ -12,7 +12,9 @@ A path that already holds a file is refused until the call says `allowReplace=tr
 A missing parent folder is created, as every other writer under a root does, and the answer names the folders it made — a typo in a path costs a new folder, so the write says so instead of hiding it. What it will not do is create through something that already exists as a file, or write into a folder that leads outside the root: a level that turns out to be a link out of the root is refused, and the folders this call made are removed again.
 
 ## Accepted file types
-Only these suffixes are written: `bsl`, `md`, `txt`, `properties`, `json`, `xml`, `ini`, `csv`. The list is fixed in the code and no preference widens it. A file the user could later run — `.bat`, `.cmd`, `.ps1`, `.vbs`, `.exe`, `.jar` and anything else executable — is refused, because this tool's purpose is text, and a folder the model can write into must not become a folder something can be made to run from.
+The file name must carry an extension, and that extension must be one the user listed in **Writable extensions** (`Preferences > MCP Server > General`, comma-separated; a headless EDT reads `EDT_MCP_WRITABLE_EXTENSIONS`). The shipped default is `bsl, md, txt, properties, json, xml, ini, csv`. Clearing the field is a real switch: with it empty, nothing can be written, and every refusal says so instead of guessing a type.
+
+Under that setting sits a floor the setting cannot raise: executables, script hosts, installers and shortcuts — `.bat`, `.cmd`, `.ps1`, `.vbs`, `.js`, `.exe`, `.dll`, `.msi`, `.jar`, `.hta`, `.lnk`, the compiled 1C external-component forms — are refused even when a user lists them, because one mistyped token must not turn a data folder into a folder something can be made to run from. Such a file belongs on disk through the user's own hands, not through MCP.
 
 ## Parameter details
 - `path` — the file, as `<root>/<relative path>`. Required.
