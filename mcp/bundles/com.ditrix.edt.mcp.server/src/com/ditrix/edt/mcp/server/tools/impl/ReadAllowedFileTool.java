@@ -74,7 +74,7 @@ public class ReadAllowedFileTool implements IMcpTool
         }
         catch (Exception e)
         {
-            return ToolResult.error(NAME + ": " + e.getMessage()).toJson();
+            return ToolResult.error(NAME + ": " + RootTextFiles.withRootHint(e.getMessage())).toJson();
         }
     }
 }

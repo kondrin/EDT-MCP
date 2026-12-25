@@ -71,7 +71,8 @@ public enum ToolPreset
             "manage_tech_log",
             "semantic_index",
             "project_checks", //$NON-NLS-1$
-            "clean_project"); //$NON-NLS-1$
+            "clean_project",
+            "write_allowed_file"); //$NON-NLS-1$
 
         private ReadOnlyPolicy()
         {

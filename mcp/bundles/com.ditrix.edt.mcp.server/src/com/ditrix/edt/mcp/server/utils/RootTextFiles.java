@@ -87,6 +87,42 @@ public final class RootTextFiles
     {
     }
 
+    /**
+     * The one thing a caller can still do about a location refused as unverifiable: the root's folder
+     * is on the EDT machine, not on the caller's. A path spelled correctly is still refused when that
+     * folder does not exist there, is not a folder, or is not readable by the EDT process.
+     *
+     * @param message the refusal as it stands
+     * @return the refusal, with the folder check and the unusable root names appended when that is the
+     *         branch it came from
+     */
+    public static String withRootHint(String message)
+    {
+        if (message == null || !message.contains("cannot be verified"))
+        {
+            return message;
+        }
+        return message + " The root names a folder on the machine EDT runs on: check that it exists there,"
+            + " is a folder, and is readable by the EDT process. A drive letter mapped in another logon"
+            + " session, a folder of another user, or an EDT started under a different account is not"
+            + " visible to it. Nothing was read or written." + unusableRoots();
+    }
+
+    /** Configured roots whose folder the EDT process cannot see; their names only, never their folders. */
+    static String unusableRoots()
+    {
+        List<String> broken = new ArrayList<>();
+        for (AllowedRoots.Root root : AllowedRoots.current().roots())
+        {
+            if (!Files.isDirectory(root.location()))
+            {
+                broken.add(root.name());
+            }
+        }
+        return broken.isEmpty() ? "" : " Roots with no readable folder on this machine: "
+            + String.join(", ", broken) + '.';
+    }
+
     // ==================== listing ====================
 
     /**
@@ -466,7 +502,8 @@ public final class RootTextFiles
     {
         try
         {
-            return WRITABLE_EXTENSIONS.contains(extensionOf(Path.of(name).getFileName().toString()));
+            String extension = extensionOf(Path.of(name).getFileName().toString());
+            return extension != null && WRITABLE_EXTENSIONS.contains(extension);
         }
         catch (InvalidPathException e)
         {
